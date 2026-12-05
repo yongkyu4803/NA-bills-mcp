@@ -5,6 +5,20 @@
 각 법안에는 자동 생성된 4단계 요약(한 줄 요약 / 쉬운 설명 / 왜 중요한가 / 영향 대상)이 붙어 있어,
 법안 원문을 읽지 않고도 내용을 파악할 수 있습니다.
 
+## Try it in Grok
+
+This read-only MCP server lets Grok look up bills from South Korea’s National Assembly. The demo below shows Grok returning a bill’s title, legislative stage, and official source link from the `bills_get` tool. The stage shown is from the demo run on December 6, 2026.
+
+[Live BillLens demo](https://bills.gqai.kr/) · [Official bill record for 2223587](https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_69853DFDEA824AA781E912BBD53A02)
+
+![Grok queries BillLens and returns the bill title, legislative stage, and official National Assembly link](docs/grok-billlens-demo.png)
+
+1. In [Grok Connect Apps](https://grok.com/connectors), select **Add a custom connector**.
+2. Name it `GQAI BillLens` and enter `https://korea-bills-mcp.vercel.app/api/mcp`. No headers are needed.
+3. In a new chat, select **GQAI BillLens** from the connectors menu and ask:
+
+> Use `bills_get` to look up bill `2223587`. Return the title, current legislative stage, and official National Assembly link. Use the connector, not web search.
+
 ## 제공 도구
 
 | 도구 | 용도 |
@@ -95,3 +109,4 @@ npm run dev                        # http://localhost:3000/api/mcp
 npm run typecheck    # tsc --noEmit
 npm run build        # 프로덕션 빌드
 ```
+

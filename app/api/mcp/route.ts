@@ -8,11 +8,13 @@ import { registerTopics } from '@/tools/topics';
 import { registerReports } from '@/tools/reports';
 import { checkRateLimit, clientKey } from '@/services/rateLimit';
 import { SCOPE_NOTICE } from '@/constants';
+import { getSkillCatalog } from '@/skills';
 
 export const maxDuration = 60;
 
 const mcpHandler = createMcpHandler(
-  (server) => {
+  async (server) => {
+    (await getSkillCatalog()).attach(server);
     registerSearch(server);
     registerFilter(server);
     registerDetail(server);

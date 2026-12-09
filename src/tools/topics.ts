@@ -14,7 +14,7 @@ import {
   textResult,
 } from '@/services/format';
 import { limitField, offsetField, stripInternalIds } from '@/services/bills';
-import { DOMAINS, SCOPE_NOTICE, STATUS_UNSUPPORTED_NOTE } from '@/constants';
+import { DOMAINS, SCOPE_NOTICE, STATUS_UNSUPPORTED_NOTE, STATUS_READING_NOTE } from '@/constants';
 import { attachStatusSummaries } from '@/services/status';
 
 const InputSchema = z
@@ -81,6 +81,7 @@ export function registerTopics(server: McpServer): void {
 읽기 전용이며 데이터를 변경하지 않는다.
 
 ${SCOPE_NOTICE}
+${STATUS_READING_NOTE}
 
 ${STATUS_UNSUPPORTED_NOTE}
 단, cluster_id 로 상세 조회하면 소속 법안마다 status_summary 가 붙으므로 "이 법안군에서 뭐가

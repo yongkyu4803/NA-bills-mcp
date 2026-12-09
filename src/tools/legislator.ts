@@ -13,7 +13,7 @@ import {
   scopedStatusResult,
   textResult,
 } from '@/services/format';
-import { SCOPE_NOTICE } from '@/constants';
+import { SCOPE_NOTICE, STATUS_READING_NOTE } from '@/constants';
 import { limitField, offsetField, stripInternalIds } from '@/services/bills';
 import { extractProposerNames, proposerLikePattern } from '@/services/proposer';
 import { attachStatusSummaries } from '@/services/status';
@@ -103,6 +103,7 @@ export function registerLegislator(server: McpServer): void {
 읽기 전용이며 데이터를 변경하지 않는다.
 
 ${SCOPE_NOTICE}
+${STATUS_READING_NOTE}
 각 법안에 처리 상태 요약(status_summary)이 붙으므로 "이 의원 법안 중 통과된 건?"을 결과에서
 세어 볼 수는 있다. 다만 **반환 건수 자체는 발의 건수**이고, 가결률을 의원의 성과로 제시하지 말 것.
 법안 대부분은 위원회 대안에 흡수(대안반영폐기)되는 경로를 밟는데 이는 실패가 아니다.

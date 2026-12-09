@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { DATA_COVERAGE, SCOPE_NOTICE } from '@/constants';
+import { DATA_COVERAGE, SCOPE_NOTICE, STATUS_READING_NOTE } from '@/constants';
 import { getDb, BILL_LIST_COLUMNS } from '@/services/supabase';
 import {
   ResponseFormat,
@@ -60,6 +60,7 @@ export function registerFilter(server: McpServer): void {
 읽기 전용이며 데이터를 변경하지 않는다.
 
 ${SCOPE_NOTICE}
+${STATUS_READING_NOTE}
 각 법안에 처리 상태 요약(status_summary)이 함께 붙는다. 다만 **상태로 거르는 필터 인자는 아직 없다** —
 "계류 중인 환경 법안"처럼 상태로 좁히려면 결과를 받아 status_summary 로 직접 걸러야 한다.
 

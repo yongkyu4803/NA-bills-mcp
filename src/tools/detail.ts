@@ -11,7 +11,7 @@ import {
   scopedStatusResult,
   textResult,
 } from '@/services/format';
-import { SCOPE_NOTICE } from '@/constants';
+import { SCOPE_NOTICE, STATUS_READING_NOTE } from '@/constants';
 import { fetchStatuses, renderStatusTimeline, statusToJson } from '@/services/status';
 import { extractProposerNames } from '@/services/proposer';
 
@@ -55,6 +55,7 @@ export function registerDetail(server: McpServer): void {
 읽기 전용이며 데이터를 변경하지 않는다.
 
 ${SCOPE_NOTICE}
+${STATUS_READING_NOTE}
 
 "이 법안 통과됐어?" "지금 어디까지 갔어?" 에 답할 수 있는 유일한 도구다. status 객체에 현재
 심사단계와 소관위→법사위→본회의→공포 단계별 날짜·결과가 들어 있다. 값이 null 인 단계는

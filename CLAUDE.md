@@ -79,6 +79,8 @@ description 은 문서가 아니라 LLM 이 읽는 스펙이다. 기존 도구�
 
 `SCOPE_NOTICE`(도구 설명) / `SCOPE_FOOTER`(마크다운 하단) / `SCOPE_JSON`(JSON 필드) 는 `src/constants.ts` 한곳에 있고 7개 도구 전부에 붙는다. 데이터 범위가 바뀌면 **같은 커밋에서** 함께 뒤집어야 한다.
 
+처리 상태를 결과에 싣는 5개 도구(`bills_get`·`bills_filter`·`bills_search`·`bills_by_legislator`·`bills_topics`)의 설명에는 `STATUS_READING_NOTE` 도 붙는다. "계류 · 본회의불부의"를 통과 대기로 읽는 오독을 막는 안내이며, 스킬(`bill-status-tracking`)을 못 쓰는 클라이언트에서도 보이도록 스킬과 **같은 내용을 도구 쪽에도** 둔다. 상태 해석을 고치면 `constants.ts` 와 `src/skills/bill-status-tracking.ts` 를 같은 커밋에서 함께 고친다. 스킬은 선택적으로만 호출되므로(단순 상태 조회에서는 호출되지 않는 것이 관찰됐다) 경계 문구와 핵심 해석은 스킬에만 두지 않는다.
+
 실제로 이 서버는 하루 사이에 양방향으로 틀렸다. 처음에는 처리 상태가 없는데 아무 말도 하지 않아 에이전트가 요약문을 읽고 통과 여부를 추측했고, 이를 "앞으로도 제공하지 않는다"로 고친 다음 날 `bills_status` 가 생기면서 그 단언이 거짓이 됐다. **없는 것을 있다고 하는 것과 있는 것을 없다고 하는 것은 같은 종류의 조용한 오답이다.**
 
 ### 임베딩

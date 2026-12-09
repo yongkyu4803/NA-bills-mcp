@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { DATA_COVERAGE, MAX_LIMIT, SCOPE_NOTICE } from '@/constants';
+import { DATA_COVERAGE, MAX_LIMIT, SCOPE_NOTICE, STATUS_READING_NOTE } from '@/constants';
 import { BILL_LIST_COLUMNS, fetchBillsByIds, getDb } from '@/services/supabase';
 import { embedQuery, isSemanticSearchAvailable } from '@/services/embeddings';
 import {
@@ -69,6 +69,7 @@ export function registerSearch(server: McpServer): void {
 읽기 전용이며 데이터를 변경하지 않는다.
 
 ${SCOPE_NOTICE}
+${STATUS_READING_NOTE}
 
 언제 쓰나:
   - "전세 사기 관련 법안 있어?" → query="전세 사기 피해자 보호"

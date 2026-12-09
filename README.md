@@ -54,6 +54,31 @@ Claude Code에서는 다음과 같이 등록할 수도 있습니다.
 claude mcp add --transport http korea-bills https://korea-bills-mcp.vercel.app/api/mcp
 ```
 
+## 스킬 (Skills over MCP)
+
+이 서버는 도구와 함께 **스킬 3개**를 배포합니다. 스킬은 도구 결과를 어떻게 읽고 어떤 순서로 조회할지 알려 주는 안내문이며, 필요할 때만 불러와집니다.
+
+| 스킬 | 다루는 질문 |
+|---|---|
+| `bills-interpretation` | 처리 상태·가결률·의원별 발의 현황을 해석하는 규칙 (대안반영폐기는 부결이 아님, 재의요구 법안, 개인 성과로 단정 금지) |
+| `legislator-bill-analysis` | "OO 의원이 낸 법안", "OO당 발의 현황" 조회 순서 (대표발의만 조회, 정당 조회의 기간 제한) |
+| `bill-status-tracking` | "이 법안 통과됐어?", "어디까지 갔어?" 확인 순서 (처리 상태 필드, 본회의불부의, 거부권 법안) |
+
+**쓰는 조건**
+
+- Skills over MCP 는 공개 베타입니다. Claude Code v2.1.332 이상에서 스킬 목록을 볼 수 있습니다.
+- Pro/Max/Ultra 는 기본으로 켜져 있고, Team/Enterprise 는 조직 관리자가 켜야 합니다.
+- Agent SDK, `claude -p`, 클라우드 세션, GitHub Actions 에서는 스킬이 로드되지 않습니다.
+- 스킬을 지원하지 않는 클라이언트(예: Grok)에서도 도구는 그대로 동작합니다. 가장 중요한 해석 주의(대안반영폐기, 본회의불부의, 공동발의자 한계)는 스킬이 없어도 보이도록 **도구 설명과 응답에도 함께** 들어 있습니다.
+
+**확인하는 법**
+
+1. `claude mcp add --transport http korea-bills https://korea-bills-mcp.vercel.app/api/mcp` 로 직접 연결합니다.
+2. Claude Code 에서 `/mcp` → `korea-bills` → **View skills** 를 엽니다. 스킬 3개가 `korea-bills:bill-status-tracking` 처럼 서버 이름 접두사가 붙어 보입니다.
+3. 스킬 호출 여부는 모델이 질문을 보고 정합니다. 단순 조회에서는 스킬을 따로 부르지 않을 수 있습니다.
+
+> **참고**: claude.ai 커넥터로 연결했을 때 스킬 목록이 서버보다 적게 보인 사례가 있었습니다(서버는 3개, 커넥터 경유 클라이언트는 1개). 원인은 확인하지 못했으며, 커넥터를 한 번 해제했다가 다시 연결하면 달라지는지 확인이 필요합니다. 스킬이 일부만 보이면 직접 연결(위 1번)로 서버 쪽을 먼저 확인하세요.
+
 ## 배포 (Vercel)
 
 ```bash

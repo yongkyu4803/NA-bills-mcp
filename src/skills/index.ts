@@ -1,6 +1,8 @@
 import { SkillsExtension, memorySkillFiles } from '@modelcontextprotocol/server/ext/skills';
 import type { SkillCatalog } from '@modelcontextprotocol/server/ext/skills';
 import { BILLS_INTERPRETATION_SKILL } from './bills-interpretation';
+import { LEGISLATOR_BILL_ANALYSIS_SKILL } from './legislator-bill-analysis';
+import { BILL_STATUS_TRACKING_SKILL } from './bill-status-tracking';
 
 /**
  * Skills over MCP (SEP-2640, 공개 베타). 서버가 도구와 함께 스킬을 배포한다.
@@ -17,6 +19,8 @@ export function getSkillCatalog(): Promise<SkillCatalog> {
   catalogPromise ??= SkillsExtension.load(
     memorySkillFiles({
       'bills-interpretation/SKILL.md': BILLS_INTERPRETATION_SKILL,
+      'legislator-bill-analysis/SKILL.md': LEGISLATOR_BILL_ANALYSIS_SKILL,
+      'bill-status-tracking/SKILL.md': BILL_STATUS_TRACKING_SKILL,
     }),
     // 스킬 내용은 배포 단위로만 바뀐다. 5분 공개 캐시.
     // strict 를 끄는 이유: 스킬은 부가 기능이라, 스킬 파일에 문제가 생겨도 도구는 계속 제공해야 한다.

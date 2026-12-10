@@ -96,7 +96,7 @@ ${STATUS_READING_NOTE}
       "summary_one_sentence": string,
       "link_url": string,
       "similarity": number,           // 0-1 코사인 유사도
-      "status_summary": string        // 예: "계류 · 소관위심사", "처리 · 공포 (2026-08-05 공포)"
+      "status_summary": string        // 예: "계류 · 소관위 심사", "처리 · 공포 (2026-08-05 공포)"
     }
   ],
   "has_more": boolean

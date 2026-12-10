@@ -111,7 +111,7 @@ ${STATUS_UNSUPPORTED_NOTE}
 
 주의:
   - regulation_type 은 약 3572건이 미분류라 "(미분류)" 그룹으로 집계된다
-  - committee 는 약 3840건이 미지정 상태다
+  - committee 는 회부 전 법안 등 일부(2026-12 기준 약 70건)가 미지정이다
   - 집계 대상이 ${SCAN_CAP.toLocaleString()}건을 넘으면 앞부분만 스캔하며 응답에 표시된다. 기간 필터로 좁힐 것`,
       inputSchema: InputSchema,
       annotations: {

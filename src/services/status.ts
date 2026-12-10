@@ -60,6 +60,10 @@ export interface BillStatusRow {
   promulgation_no: string | null;
   /** 같은 의안번호에 GOV_* 재의 기록이 함께 있으면 true */
   has_reconsideration: boolean;
+  /** bills_current_status 뷰가 판정한 처리상태. proc_stage_cd 만으로는 결말을 알 수 없다 */
+  status_label: string | null;
+  /** 지금 계류 중인 곳(상임위·법제사법위원회·본회의). 처리 종료·회부 전이면 null */
+  pending_location: string | null;
 }
 
 /** 상태를 붙일 수 있는 최소 형태 */
@@ -68,8 +72,9 @@ export interface BillKey {
   bill_id?: string | null;
 }
 
-/** DB 원본 행. has_reconsideration 은 DB 컬럼이 아니라 조회 후 계산해 붙이는 값이다. */
-type StatusDbRow = Omit<BillStatusRow, 'has_reconsideration'>;
+/** DB 원본 행. 나머지 세 값은 bills_status 컬럼이 아니라 조회 후 계산해 붙이는 값이다. */
+type StatusDbRow = Omit<BillStatusRow, 'has_reconsideration' | 'status_label' | 'pending_location'>;
+type VerdictRow = Pick<BillStatusRow, 'bill_no' | 'status_label' | 'pending_location'>;
 
 async function selectIn(column: 'bill_no' | 'bill_id', values: string[]): Promise<StatusDbRow[]> {
   if (values.length === 0) return [];
@@ -103,7 +108,40 @@ function pickRepresentative(rows: StatusDbRow[]): BillStatusRow | undefined {
   if (!base) return undefined;
 
   const hasReconsideration = rows.some((r) => r.bill_id?.startsWith('GOV_'));
-  return { ...base, has_reconsideration: hasReconsideration };
+  return withoutVerdict(base, hasReconsideration);
+}
+
+function withoutVerdict(row: StatusDbRow, hasReconsideration: boolean): BillStatusRow {
+  return {
+    ...row,
+    has_reconsideration: hasReconsideration,
+    status_label: null,
+    pending_location: null,
+  };
+}
+
+/**
+ * 판정 규칙은 DB 뷰 한곳에만 둔다(웹 서비스와 공유). 뷰의 bill_no 는 메인 테이블 기준이라
+ * 호출자가 아는 의안번호로 바로 맞춰진다.
+ */
+async function attachVerdicts(statuses: Map<string, BillStatusRow>): Promise<void> {
+  const billNos = [...statuses.keys()];
+  const db = getDb();
+
+  for (let i = 0; i < billNos.length; i += BATCH_SIZE) {
+    const { data, error } = await db
+      .from('bills_current_status')
+      .select('bill_no, status_label, pending_location')
+      .in('bill_no', billNos.slice(i, i + BATCH_SIZE));
+    if (error) throw new Error(`처리 상태 조회에 실패했습니다: ${error.message}`);
+
+    for (const verdict of (data ?? []) as VerdictRow[]) {
+      const status = statuses.get(verdict.bill_no);
+      if (!status) continue;
+      status.status_label = verdict.status_label;
+      status.pending_location = verdict.pending_location;
+    }
+  }
 }
 
 /**
@@ -141,11 +179,12 @@ export async function fetchStatuses(bills: BillKey[]): Promise<Map<string, BillS
       // 키는 호출자가 아는 의안번호(메인 테이블 기준)로 맞춘다.
       // bills_status 쪽 bill_no 로 넣으면 호출자가 영영 찾지 못한다.
       if (row && bill.bill_no) {
-        byBillNo.set(bill.bill_no, { ...row, has_reconsideration: false });
+        byBillNo.set(bill.bill_no, withoutVerdict(row, false));
       }
     }
   }
 
+  await attachVerdicts(byBillNo);
   return byBillNo;
 }
 
@@ -167,17 +206,19 @@ export async function attachStatusSummaries<T extends BillKey & { status_summary
   return bills;
 }
 
-/** 목록 항목에 한 줄로 붙이는 상태 요약. 예: "계류 · 소관위심사" */
+/** 목록 항목에 한 줄로 붙이는 상태 요약. 예: "계류 · 소관위 심사" */
 export function statusSummary(status: BillStatusRow | undefined): string {
   if (!status) return '상태 정보 없음';
 
-  const track = status.pass_gubn === '처리의안' ? '처리' : status.pass_gubn === '계류의안' ? '계류' : null;
-  const stage = status.proc_stage_cd ?? '단계 미상';
+  // 재의요구 재표결 대기 건은 원안 행이 "처리의안"이지만 실제로는 계류 중이다.
+  const pending = status.status_label === '재의요구' || status.pass_gubn === '계류의안';
+  const track = pending ? '계류' : status.pass_gubn === '처리의안' ? '처리' : null;
+  const stage = status.status_label ?? status.proc_stage_cd ?? '단계 미상';
   const parts = [track, stage].filter(Boolean).join(' · ');
 
   // 재의요구 건은 대표행(PRC_)의 본회의 결과가 "원안가결"인데 이는 거부권 행사 이전의
   // 표결이다. 이걸 뒤에 붙이면 "재의(부결) (원안가결)" 처럼 최종 결과를 오인하게 만든다.
-  // proc_stage_cd 가 이미 재의(가결)/재의(부결)로 결말을 말하므로 단계만 보여준다.
+  // status_label 이 재의 결말(재의 부결 등)을 이미 말하므로 단계만 보여준다.
   if (status.has_reconsideration) return parts;
 
   // 공포까지 간 법은 시행 여부가 관심사라 날짜를 같이 준다.
@@ -202,6 +243,7 @@ export function renderStatusTimeline(status: BillStatusRow | undefined): string[
 
   lines.push(`- **현재**: ${statusSummary(status)}`);
   if (status.current_committee) lines.push(`- 소관위원회: ${status.current_committee}`);
+  if (status.pending_location) lines.push(`- 현재 계류: ${status.pending_location}`);
   if (status.has_reconsideration) {
     lines.push('- ⚠️ 재의요구(거부권) 후 재표결 기록이 있는 법안입니다.');
   }

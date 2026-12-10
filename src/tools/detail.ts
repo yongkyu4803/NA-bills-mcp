@@ -92,6 +92,8 @@ ${STATUS_READING_NOTE}
   "status": {                          // 처리 상태. 상태 행을 못 찾으면 null
     "pass_gubn": "계류의안" | "처리의안" | null,
     "proc_stage_cd": string | null,    // 소관위심사 / 대안반영폐기 / 공포 등
+    "status_label": string | null,      // 처리상태 판정. 이 값을 우선 사용
+    "pending_location": string | null,  // 지금 계류 중인 곳 (처리 종료·회부 전이면 null)
     "current_committee": string | null,
     "committee_referral_date": string | null,   // 소관위 회부
     "committee_present_date": string | null,    // 소관위 상정
